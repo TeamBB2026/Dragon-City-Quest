@@ -11084,6 +11084,25 @@ function relocatePetHouse(){const H=HOME;const d2=H.W(-14,34.3),d=H.W(-14,30.4),
 {const _un2=updateNet;updateNet=function(dt){_un2(dt);if(NET.myTag&&MORPH.m)NET.myTag.visible=true;};}
 {const _jw2=joinWorld;joinWorld=function(b){_jw2(b);try{syncPeers();}catch(e){}};}
 {let spT=0;const _un3=updateNet;updateNet=function(dt){_un3(dt);spT-=dt;if(spT<=0){spT=1.5;if(NET.room&&NET.inWorld)try{syncPeers();}catch(e){}}};}
+/* ================= v45 lighting: game-style soft light =================
+   1) Edges catch a soft glow of sky color (like a real game engine's sky reflections).
+   2) Undersides and downward faces get a bit darker (soft, fake ambient occlusion).
+   3) Sun a little warmer and stronger, shadows a little cooler. Follows time of day and weather. */
+THREE.ShaderChunk.lights_fragment_end+=`
+#if defined( STANDARD ) && NUM_HEMI_LIGHTS > 0
+{
+  vec3 wN45=inverseTransformDirection(geometry.normal,viewMatrix);
+  float up45=wN45.y*.5+.5;
+  vec3 sky45=mix(hemisphereLights[0].groundColor,hemisphereLights[0].skyColor,up45);
+  float fr45=pow(1.0-clamp(dot(geometry.normal,geometry.viewDir),0.,1.),3.0);
+  reflectedLight.indirectSpecular+=sky45*fr45*(1.0-material.specularRoughness*.55)*0.55;
+  reflectedLight.indirectDiffuse*=mix(0.62,1.0,smoothstep(0.,.75,up45));
+  reflectedLight.directDiffuse*=mix(.92,1.,smoothstep(0.,.6,up45));
+}
+#endif`;
+{const _us=updateSky;updateSky=function(){_us();const day=sun.color.getHex()===0xfff1dc;
+  sun.intensity*=1.1;hemi.intensity*=.92;if(day){sun.color.setHex(0xffe9c6);hemi.color.setHex(0xc9e2ff);}};}
+sun.shadow.normalBias=.03;sun.shadow.bias=-.0003;
 let last=performance.now();
 function frame(now){const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;update(dt);renderer.render(scene,camera);requestAnimationFrame(frame);}
 requestAnimationFrame(frame);

@@ -3,7 +3,7 @@
 A 3D dragon-life adventure built by the Bethea family. Pick a dragon, go to school, make friends,
 help people, drive cars, find rare animals, adopt pets, take rides, and play together online.
 
-**Current version: 44** (smooth one-piece dragons sculpted in Blender)
+**Current version: 45** (softer game-style lighting; smooth dragons since v44)
 
 ![Before and after the smooth dragons](blender-source/smooth-dragon/before-after.png)
 
