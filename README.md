@@ -3,7 +3,7 @@
 A 3D dragon-life adventure built by the Bethea family. Pick a dragon, go to school, make friends,
 help people, drive cars, find rare animals, adopt pets, take rides, and play together online.
 
-**Current version: 46** (smooth people; softer lighting since v45; smooth dragons since v44)
+**Current version: 47** (smooth animals; smooth people since v46; softer lighting since v45; smooth dragons since v44)
 
 ![Before and after the smooth dragons](blender-source/smooth-dragon/before-after.png)
 
@@ -15,6 +15,7 @@ help people, drive cars, find rare animals, adopt pets, take rides, and play tog
 | `blender-source/fox.py`, `fox_game.glb` | Blender script and 3D model for the fox (already built into the game). |
 | `blender-source/smooth-dragon/` | How the v44 smooth dragons are made (see below). |
 | `blender-source/smooth-people/` | How the v46 smooth people are made (see below). |
+| `blender-source/smooth-animals/` | The v47 animal converter (see below). |
 | `tools/patch_lighting.py` | The v45 lighting change. |
 
 ## Play it
@@ -65,3 +66,23 @@ are unchanged. Heads are a little bigger for a cuter look.
 Steps: `build_smooth_person.py` (Blender) → `rig_person.py smooth_person_mesh.json person_data.json` →
 `patch_person.py <v45 game html> person_data.json <new game html>`.
 To switch back to the old people, set `const SMOOTH_PEOPLE=false;` in the game file.
+
+## The smooth animals (v47)
+
+![Before and after the pets](blender-source/smooth-animals/before-after.png)
+
+All 18 animals (deer, golden deer, bunny, fox/puppy, sheep, panda, tiger/kitty, unicorn, turtle, bird, owl,
+phoenix, whale, dolphin, cow, pig, chicken, horse/pony) go through one converter instead of being sculpted
+by hand:
+
+1. `export_animals.js` builds each animal in the game (in a headless browser) and saves its round body
+   pieces, their colors and which joint (legs, head, wings) each piece belongs to. Legs are made about 30%
+   chunkier and get soft paws or hooves (not the turtle or chicken).
+2. `fuse_animals.py` (Blender) fuses each animal's pieces into one smooth skin.
+3. `rig_animals.py` paints each skin point with the color of the top-most old piece (so spots and patches
+   carry over), paints the tiger's stripes as crisp bands, and works out the joint weights.
+4. `patch_animals.py <v46 game html> animal_data.json classify.js <new game html>` puts it in the game.
+   `classify.js` is the rule (shared by the export and the game) for which pieces get fused; eyes, noses,
+   ears, horns, antlers and beaks stay as they were.
+
+To switch back to the old animals, set `const SMOOTH_ANIMALS=false;` in the game file.
