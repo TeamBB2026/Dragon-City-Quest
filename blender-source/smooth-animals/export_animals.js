@@ -11,11 +11,20 @@ const {chromium}=require('playwright');const fs=require('fs');
      prims.push({bone,color:o.material.color.getHex(),tri});});
    const bones=['root'];a.legs.forEach((l,i)=>bones.push('leg'+i));if(a.head)bones.push('head');(a.wings||[]).forEach((w,i)=>bones.push('wing'+i));
    const real=prims.length;if(id==='tiger')prims.forEach(pr=>{if(pr.color===0x151515&&pr.bone==='root')pr.paint=true;});
+   const soup=geo=>{const gg=geo.index?geo.toNonIndexed():geo;const pa=gg.attributes.position,t=[];for(let i=0;i<pa.count;i++)t.push(+pa.getX(i).toFixed(4),+pa.getY(i).toFixed(4),+pa.getZ(i).toFixed(4));return t;};
+   const capsule=(ax,ay,az,bx,by,bz,r1,r2)=>{const A=new THREE.Vector3(ax,ay,az),B=new THREE.Vector3(bx,by,bz),d=new THREE.Vector3().subVectors(B,A),L=d.length();
+     const c=new THREE.CylinderGeometry(r2,r1,L,20,1,false);c.translate(0,L/2,0);const q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),d.clone().normalize());c.applyMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(q));c.translate(ax,ay,az);
+     const s1=new THREE.SphereGeometry(r1,20,12);s1.translate(ax,ay,az);const s2=new THREE.SphereGeometry(r2,20,12);s2.translate(bx,by,bz);return [...soup(c),...soup(s1),...soup(s2)];};
+   const ellip=(cx,cy,cz,rx,ry,rz)=>{const e=new THREE.SphereGeometry(1,22,14);e.scale(rx,ry,rz);e.translate(cx,cy,cz);return soup(e);};
    if(id!=='turtle'&&id!=='chicken'){const extras=[];prims.forEach((pr,k)=>{if(!pr.bone.startsWith('leg'))return;const t=pr.tri;let cx=0,cz=0,n=t.length/3,ymin=1e9,ymax=-1e9;for(let i=0;i<t.length;i+=3){cx+=t[i];cz+=t[i+2];ymin=Math.min(ymin,t[i+1]);ymax=Math.max(ymax,t[i+1]);}cx/=n;cz/=n;
-      let rad=0;for(let i=0;i<t.length;i+=3){if(t[i+1]<ymin+(ymax-ymin)*.3)rad=Math.max(rad,Math.hypot(t[i]-cx,t[i+2]-cz));}
-      const K=1.32;for(let i=0;i<t.length;i+=3){t[i]=+(cx+(t[i]-cx)*K).toFixed(4);t[i+2]=+(cz+(t[i+2]-cz)*K).toFixed(4);}rad*=K;
-      if(ymax-ymin>.12){const sg=new THREE.SphereGeometry(1,16,10).toNonIndexed();const pa=sg.attributes.position;const tri=[];for(let i=0;i<pa.count;i++){tri.push(+(cx+pa.getX(i)*rad*1.3).toFixed(4),+(ymin+rad*.75+pa.getY(i)*rad*.8).toFixed(4),+(cz+rad*.35+pa.getZ(i)*rad*1.55).toFixed(4));}
-        extras.push({bone:pr.bone,color:pr.color,tri,src:k});}});prims.push(...extras);}
+      let rad=0;for(let i=0;i<t.length;i+=3)rad=Math.max(rad,Math.hypot(t[i]-cx,t[i+2]-cz));
+      const H=ymax-ymin;const rTop=Math.max(rad*2.05,H*.16),rBot=Math.max(rad*1.25,H*.075);
+      // tapered leg, thick at the top, slimmer at the ankle
+      pr.tri=capsule(cx,ymax-rTop*.2,cz,cx,ymin+rBot*1.05,cz+rBot*.15,rTop,rBot);
+      // paw / hoof
+      extras.push({bone:pr.bone,color:pr.color,src:k,tri:ellip(cx,ymin+rBot*.8,cz+rBot*.45,rBot*1.35,rBot*.85,rBot*1.7)});
+      // thigh / shoulder bulge that melts the leg into the body
+      const front=cz>0;extras.push({bone:pr.bone,color:pr.color,src:(id==='panda'&&front)?k:0,tri:ellip(cx*1.02,ymax+rTop*.55,cz+(front?-rTop*.15:rTop*.1),rTop*1.3,rTop*1.75,rTop*(front?1.45:1.7))});});prims.push(...extras);}
    R[id]={bones,scale:g.scale.x,prims,np:real};}
   return R;});
  fs.writeFileSync(__dirname+'/../animals/prims.json',JSON.stringify(out));

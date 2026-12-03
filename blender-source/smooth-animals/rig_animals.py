@@ -7,7 +7,7 @@ prims = json.load(open(sys.argv[1])); fused = json.load(open(sys.argv[2])); dst 
 out = {}
 for aid, A in prims.items():
     F = fused[aid]; V = np.array(F['p']); Nv = np.array(F['n']); T = np.array(F['t'])
-    size = (V.max(0) - V.min(0)).max(); tol = size / 150 * 2.2
+    size = (V.max(0) - V.min(0)).max(); tol = size / 140 * 2.2
     bones = A['bones']; nP = len(A['prims'])
     inside = np.zeros((len(V), nP), bool); dist = np.zeros((len(V), nP))
     for k, pr in enumerate(A['prims']):
@@ -79,6 +79,7 @@ for aid, A in prims.items():
         sel = np.array([k for k, _ in newv]); V = Vl[sel]; Nv = np.array(Nl)[sel]; idx = np.array(Il)[sel]; w = np.array(Wl)[sel]
         top = np.array([p for _, p in newv]); T = np.array(T2)
     wq = np.round(w * 255).astype(int); wq[:, 0] += 255 - wq.sum(1)
+    nl = np.linalg.norm(Nv, axis=1); Nv = np.where(nl[:, None] > 1e-9, Nv, [0, 1, 0]); 
     sc = 32767 / (np.abs(V).max() * 1.01)
     b64 = lambda a: base64.b64encode(np.ascontiguousarray(a).tobytes()).decode()
     out[aid] = {'k': round(float(sc), 3), 'p': b64(np.round(V * sc).astype('<i2')), 'n': b64(np.round(Nv / np.linalg.norm(Nv, axis=1)[:, None] * 127).astype('i1')),

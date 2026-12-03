@@ -24,8 +24,8 @@ for aid, A in data.items():
     def apply():
         ev = ob.evaluated_get(bpy.context.evaluated_depsgraph_get()); m2 = bpy.data.meshes.new_from_object(ev)
         old = ob.data; ob.modifiers.clear(); ob.data = m2; bpy.data.meshes.remove(old)
-    r = ob.modifiers.new('fuse', 'REMESH'); r.mode = 'VOXEL'; r.voxel_size = size / 150; apply()
-    s = ob.modifiers.new('round', 'LAPLACIANSMOOTH'); s.iterations = 12; s.lambda_factor = .8; s.use_volume_preserve = True; s.use_normalized = True; apply()
+    r = ob.modifiers.new('fuse', 'REMESH'); r.mode = 'VOXEL'; r.voxel_size = size / 140; apply()
+    s = ob.modifiers.new('round', 'LAPLACIANSMOOTH'); s.iterations = 20; s.lambda_factor = .9; s.use_volume_preserve = True; s.use_normalized = True; apply()
     n = len(ob.data.polygons) * 2; tg = 7000 if aid == 'tiger' else TARGET
     if n > tg:
         d = ob.modifiers.new('lighten', 'DECIMATE'); d.ratio = tg / n; d.use_collapse_triangulate = True; apply()

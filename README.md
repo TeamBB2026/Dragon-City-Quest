@@ -3,7 +3,7 @@
 A 3D dragon-life adventure built by the Bethea family. Pick a dragon, go to school, make friends,
 help people, drive cars, find rare animals, adopt pets, take rides, and play together online.
 
-**Current version: 47** (smooth animals; smooth people since v46; softer lighting since v45; smooth dragons since v44)
+**Current version: 48** (animals reworked so legs grow out of the body; smooth animals since v47; smooth people since v46; softer lighting since v45; smooth dragons since v44)
 
 ![Before and after the smooth dragons](blender-source/smooth-dragon/before-after.png)
 
@@ -67,7 +67,7 @@ Steps: `build_smooth_person.py` (Blender) → `rig_person.py smooth_person_mesh.
 `patch_person.py <v45 game html> person_data.json <new game html>`.
 To switch back to the old people, set `const SMOOTH_PEOPLE=false;` in the game file.
 
-## The smooth animals (v47)
+## The smooth animals (v47, reworked in v48)
 
 ![Before and after the pets](blender-source/smooth-animals/before-after.png)
 
@@ -76,8 +76,9 @@ phoenix, whale, dolphin, cow, pig, chicken, horse/pony) go through one converter
 by hand:
 
 1. `export_animals.js` builds each animal in the game (in a headless browser) and saves its round body
-   pieces, their colors and which joint (legs, head, wings) each piece belongs to. Legs are made about 30%
-   chunkier and get soft paws or hooves (not the turtle or chicken).
+   pieces, their colors and which joint (legs, head, wings) each piece belongs to. Since v48 each leg is
+   rebuilt like the dragons' legs: a thigh or shoulder bulge that melts into the body, a leg that tapers
+   from thick to slim, and a soft paw or hoof (not the turtle or chicken). Manes and tails stay separate hair.
 2. `fuse_animals.py` (Blender) fuses each animal's pieces into one smooth skin.
 3. `rig_animals.py` paints each skin point with the color of the top-most old piece (so spots and patches
    carry over), paints the tiger's stripes as crisp bands, and works out the joint weights.
