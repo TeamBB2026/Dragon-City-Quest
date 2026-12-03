@@ -3,7 +3,7 @@
 A 3D dragon-life adventure built by the Bethea family. Pick a dragon, go to school, make friends,
 help people, drive cars, find rare animals, adopt pets, take rides, and play together online.
 
-**Current version: 45** (softer game-style lighting; smooth dragons since v44)
+**Current version: 46** (smooth people; softer lighting since v45; smooth dragons since v44)
 
 ![Before and after the smooth dragons](blender-source/smooth-dragon/before-after.png)
 
@@ -14,6 +14,8 @@ help people, drive cars, find rare animals, adopt pets, take rides, and play tog
 | `dragon-city-quest.html` | The whole game in one file. |
 | `blender-source/fox.py`, `fox_game.glb` | Blender script and 3D model for the fox (already built into the game). |
 | `blender-source/smooth-dragon/` | How the v44 smooth dragons are made (see below). |
+| `blender-source/smooth-people/` | How the v46 smooth people are made (see below). |
+| `tools/patch_lighting.py` | The v45 lighting change. |
 
 ## Play it
 
@@ -49,3 +51,17 @@ To remake or change the dragon shape:
 
 `smooth-dragon.glb` is the same dragon model for viewing in Blender, Unreal or any 3D app.
 To switch back to the old blocky dragons, set `const SMOOTH_ON=false;` in the game file.
+
+## The smooth people (v46)
+
+![Before and after the smooth people](blender-source/smooth-people/before-after.png)
+
+People work the same way as the dragons: the game's hip, knee, shoulder and elbow joints still move them,
+and one smooth body (head, neck, torso, arms, legs, shoes) bends with those joints. All people share one body
+shape; each person's shirt, pants, dress, shorts, sleeves, shoes and skin are painted on as colors, with crisp
+edges at the collar, belt, hems, sleeves and shoes. Faces, hair, beards, glasses, hats, belts and jacket details
+are unchanged. Heads are a little bigger for a cuter look.
+
+Steps: `build_smooth_person.py` (Blender) → `rig_person.py smooth_person_mesh.json person_data.json` →
+`patch_person.py <v45 game html> person_data.json <new game html>`.
+To switch back to the old people, set `const SMOOTH_PEOPLE=false;` in the game file.
