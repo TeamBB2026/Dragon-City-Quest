@@ -3,7 +3,7 @@
 A 3D dragon-life adventure built by the Bethea family. Pick a dragon, go to school, make friends,
 help people, drive cars, find rare animals, adopt pets, take rides, and play together online.
 
-**Current version: 48** (animals reworked so legs grow out of the body; smooth animals since v47; smooth people since v46; softer lighting since v45; smooth dragons since v44)
+**Current version: 49** (big cartoon eyes and bigger heads on the animals; legs grow out of the body since v48; smooth animals since v47; smooth people since v46; softer lighting since v45; smooth dragons since v44)
 
 ![Before and after the smooth dragons](blender-source/smooth-dragon/before-after.png)
 
@@ -75,6 +75,9 @@ All 18 animals (deer, golden deer, bunny, fox/puppy, sheep, panda, tiger/kitty, 
 phoenix, whale, dolphin, cow, pig, chicken, horse/pony) go through one converter instead of being sculpted
 by hand:
 
+0. `prep_source.py <v46 game html> <edited html> <export test html>` makes small edits to the game's own animal
+   code first: big cartoon eyes (white eyeball, big pupil, shine) on every animal, bigger heads (horse and
+   unicorn 1.5x, deer 1.35x, others a little), and manes and tails kept as separate hair.
 1. `export_animals.js` builds each animal in the game (in a headless browser) and saves its round body
    pieces, their colors and which joint (legs, head, wings) each piece belongs to. Since v48 each leg is
    rebuilt like the dragons' legs: a thigh or shoulder bulge that melts into the body, a leg that tapers
@@ -82,8 +85,10 @@ by hand:
 2. `fuse_animals.py` (Blender) fuses each animal's pieces into one smooth skin.
 3. `rig_animals.py` paints each skin point with the color of the top-most old piece (so spots and patches
    carry over), paints the tiger's stripes as crisp bands, and works out the joint weights.
-4. `patch_animals.py <v46 game html> animal_data.json classify.js <new game html>` puts it in the game.
+4. `patch_animals.py <edited html from step 0> animal_data.json classify.js <new game html>` puts it in the game.
    `classify.js` is the rule (shared by the export and the game) for which pieces get fused; eyes, noses,
    ears, horns, antlers and beaks stay as they were.
 
 To switch back to the old animals, set `const SMOOTH_ANIMALS=false;` in the game file.
+
+![Big eyes and bigger heads](blender-source/smooth-animals/eyes-and-heads.png)
